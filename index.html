@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ᴠᴇɴᴏx ɢᴍᴀɪʟ ʀᴇᴘᴏʀᴛᴇʀ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #0a0a0a;
+            color: #f5f5f5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.3); border-radius: 10px; }
+
+        /* ====== LOADING SCREEN ====== */
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #loadingScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-container {
+            text-align: center;
+        }
+
+        .loader-logo {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 215, 0, 0.08);
+            padding: 10px;
+            animation: logoPulse 2s ease-in-out infinite;
+            position: relative;
+        }
+
+        .loader-logo::before {
+            content: '';
+            position: absolute;
+            inset: -15px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 215, 0, 0.03);
+            animation: spinLoader 20s linear infinite;
+        }
+
+        .loader-logo::after {
+            content: '';
+            position: absolute;
+            inset: -30px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 215, 0, 0.015);
+            animation: spinLoader 30s linear infinite reverse;
+        }
+
+        @keyframes spinLoader {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(255, 215, 0, 0.02); }
+            50% { transform: scale(1.02); box-shadow: 0 0 80px rgba(255, 215, 0, 0.05); }
+        }
+
+        .loader-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .loader-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .loader-title .gold {
+            background: linear-gradient(135deg, #ffd700, #f5a623, #ffd700);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: goldShine 3s ease-in-out infinite;
+        }
+
+        @keyframes goldShine {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .loader-sub {
+            color: rgba(255, 215, 0, 0.15);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            margin-bottom: 20px;
+        }
+
+        .loader-progress {
+            width: 200px;
+            height: 2px;
+            background: rgba(255, 215, 0, 0.04);
+            border-radius: 4px;
+            margin: 16px auto 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffd700, #f5a623);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .loader-progress-bar::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: -2px;
+            width: 20px;
+            height: 6px;
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 4px;
+            filter: blur(4px);
+        }
+
+        .loader-percent {
+            font-size: 14px;
+            font-weight: 700;
+            color: rgba(255, 215, 0, 0.2);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .loader-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.04);
+            animation: dotBounce 1.6s ease-in-out infinite;
+            border: 1px solid rgba(255, 215, 0, 0.02);
+        }
+
+        .loader-dots span:nth-child(2) { animation-delay: 0.3s; }
+        .loader-dots span:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.5); opacity: 0.1; }
+            40% { transform: scale(1); opacity: 0.6; background: rgba(255, 215, 0, 0.1); }
+        }
+
+        .loader-version {
+            margin-top: 30px;
+            font-size: 11px;
+            color: rgba(255, 215, 0, 0.02);
+            font-weight: 600;
+            letter-spacing: 3px;
+        }
+
+        /* ====== BACKGROUND ====== */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: 
+                radial-gradient(ellipse at 20% 30%, rgba(255, 215, 0, 0.02) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, rgba(255, 215, 0, 0.015) 0%, transparent 60%);
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.02;
+            background-image: 
+                linear-gradient(rgba(255, 215, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.08) 1px, transparent 1px);
+            background-size: 70px 70px;
+            pointer-events: none;
+        }
+
+        /* ====== CONTAINER ====== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ====== HERO ====== */
+        .page-hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 820px;
+            margin: 0 auto;
+            animation: fadeUp 1s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-image {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 28px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 215, 0, 0.08);
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.03), 0 20px 60px rgba(0,0,0,0.6);
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .hero-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 80px rgba(255, 215, 0, 0.05), 0 20px 60px rgba(0,0,0,0.6);
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-image .ring {
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 215, 0, 0.04);
+            animation: spin 25s linear infinite;
+            pointer-events: none;
+        }
+
+        .hero-image .ring:nth-child(2) {
+            inset: -22px;
+            animation-duration: 35s;
+            animation-direction: reverse;
+            border-color: rgba(255, 215, 0, 0.02);
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-title {
+            font-size: 60px;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+            color: #ffffff;
+            text-shadow: 0 2px 20px rgba(255, 215, 0, 0.02);
+        }
+
+        .hero-title .gold {
+            background: linear-gradient(135deg, #ffd700, #f5a623, #ffd700);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: goldShine 4s ease-in-out infinite;
+        }
+
+        .hero-sub {
+            color: rgba(255, 215, 0, 0.2);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            margin-bottom: 6px;
+        }
+
+        .hero-desc {
+            color: rgba(245, 245, 245, 0.25);
+            font-size: 17px;
+            font-weight: 500;
+            max-width: 460px;
+            margin: 0 auto 36px;
+            line-height: 2.2;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+            margin: 12px auto 24px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700, #f5a623, #ffd700);
+            background-size: 200% 200%;
+            border: none;
+            padding: 18px 56px;
+            border-radius: 60px;
+            color: #0a0a0a;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 40px rgba(255, 215, 0, 0.04);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            animation: goldShine 4s ease-in-out infinite;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .btn-primary:hover::after { opacity: 1; }
+        .btn-primary:hover {
+            transform: scale(1.04);
+            box-shadow: 0 12px 50px rgba(255, 215, 0, 0.08);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-primary .arrow { font-size: 22px; transition: transform 0.3s ease; }
+        .btn-primary:hover .arrow { transform: translateX(6px); }
+
+        /* ====== DETAILS PAGE ====== */
+        .page-details {
+            padding: 60px 0 80px;
+            display: none;
+            animation: fadePage 0.7s ease forwards;
+        }
+
+        .page-details.visible { display: block; }
+
+        @keyframes fadePage {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .details-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .details-header h2 {
+            font-size: 40px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 20px rgba(255, 215, 0, 0.02);
+        }
+
+        .details-header h2 .gold {
+            background: linear-gradient(135deg, #ffd700, #f5a623);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .details-header p {
+            color: rgba(245, 245, 245, 0.15);
+            font-size: 17px;
+            font-weight: 600;
+            margin-top: 4px;
+            letter-spacing: 2px;
+        }
+
+        /* ====== FEATURES ====== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .feature-card {
+            background: rgba(255, 215, 0, 0.015);
+            border: 1px solid rgba(255, 215, 0, 0.04);
+            border-radius: 24px;
+            padding: 30px 26px;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: cardFade 0.6s ease forwards;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.04s; }
+        .feature-card:nth-child(2) { animation-delay: 0.08s; }
+        .feature-card:nth-child(3) { animation-delay: 0.12s; }
+        .feature-card:nth-child(4) { animation-delay: 0.16s; }
+        .feature-card:nth-child(5) { animation-delay: 0.20s; }
+        .feature-card:nth-child(6) { animation-delay: 0.24s; }
+        .feature-card:nth-child(7) { animation-delay: 0.28s; }
+        .feature-card:nth-child(8) { animation-delay: 0.32s; }
+        .feature-card:nth-child(9) { animation-delay: 0.36s; }
+
+        @keyframes cardFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.02), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.04), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(255, 215, 0, 0.08);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), 0 0 40px rgba(255, 215, 0, 0.01);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+        .feature-card:hover::after { 
+            left: 5%;
+            right: 5%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.08), transparent);
+        }
+
+        .feature-card .icon { 
+            font-size: 38px; 
+            display: block; 
+            margin-bottom: 14px;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.01));
+        }
+
+        .feature-card h4 { 
+            font-size: 20px; 
+            font-weight: 900; 
+            margin-bottom: 2px; 
+            color: #ffffff;
+            text-shadow: 0 1px 10px rgba(255, 215, 0, 0.02);
+            letter-spacing: 0.5px;
+        }
+        
+        .feature-card .badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 16px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .badge-owner { 
+            background: rgba(255, 215, 0, 0.06); 
+            color: #ffd700; 
+            border: 1px solid rgba(255, 215, 0, 0.06); 
+        }
+        .badge-admin { 
+            background: rgba(245, 245, 245, 0.02); 
+            color: rgba(245, 245, 245, 0.4); 
+            border: 1px solid rgba(245, 245, 245, 0.02); 
+        }
+        .badge-pro { 
+            background: rgba(255, 215, 0, 0.02); 
+            color: rgba(255, 215, 0, 0.3); 
+            border: 1px solid rgba(255, 215, 0, 0.02); 
+        }
+
+        .feature-card p {
+            color: rgba(245, 245, 245, 0.45);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 2;
+        }
+
+        .feature-card .list {
+            margin-top: 14px;
+            list-style: none;
+        }
+
+        .feature-card .list li {
+            color: rgba(245, 245, 245, 0.3);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-card .list li::before {
+            content: '◆';
+            color: rgba(255, 215, 0, 0.1);
+            font-size: 7px;
+        }
+
+        .feature-card .highlight {
+            color: #ffd700;
+            font-weight: 700;
+        }
+
+        /* ====== ADMIN SECTION ====== */
+        .admin-section {
+            margin: 30px 0 20px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 215, 0, 0.02);
+        }
+
+        .admin-section .label {
+            font-size: 13px;
+            color: rgba(245, 245, 245, 0.04);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .admin-card {
+            background: rgba(255, 215, 0, 0.01);
+            border: 1px solid rgba(255, 215, 0, 0.02);
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .admin-card:hover {
+            border-color: rgba(255, 215, 0, 0.04);
+            background: rgba(255, 215, 0, 0.01);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-card .ai { font-size: 26px; display: block; margin-bottom: 4px; }
+        .admin-card .an { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: rgba(245, 245, 245, 0.6); 
+        }
+        .admin-card .ad { 
+            font-size: 12px; 
+            color: rgba(245, 245, 245, 0.1); 
+            font-weight: 500; 
+        }
+
+        /* ====== PROXY SECTION ====== */
+        .proxy-section {
+            margin: 30px 0 20px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 215, 0, 0.02);
+        }
+
+        .proxy-section .label {
+            font-size: 13px;
+            color: rgba(245, 245, 245, 0.04);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .proxy-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .proxy-card {
+            background: rgba(255, 215, 0, 0.01);
+            border: 1px solid rgba(255, 215, 0, 0.02);
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .proxy-card:hover {
+            border-color: rgba(255, 215, 0, 0.04);
+            background: rgba(255, 215, 0, 0.01);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .proxy-card .pi { font-size: 24px; display: block; margin-bottom: 4px; }
+        .proxy-card .pn { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: rgba(245, 245, 245, 0.6); 
+        }
+        .proxy-card .pd { 
+            font-size: 12px; 
+            color: rgba(245, 245, 245, 0.1); 
+            font-weight: 500; 
+        }
+
+        /* ====== SCREENSHOTS ====== */
+        .screenshots-section {
+            margin: 50px 0 30px;
+        }
+
+        .screenshots-section .label {
+            font-size: 13px;
+            color: rgba(245, 245, 245, 0.03);
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .screenshot-item {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.02);
+            transition: all 0.5s ease;
+            background: rgba(255, 215, 0, 0.005);
+        }
+
+        .screenshot-item:hover {
+            border-color: rgba(255, 215, 0, 0.04);
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .screenshot-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+            aspect-ratio: 9/16;
+            object-fit: cover;
+        }
+
+        /* ====== BACK BUTTON ====== */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #0a0a0a;
+            background: linear-gradient(135deg, #ffd700, #f5a623);
+            border: none;
+            padding: 14px 40px;
+            border-radius: 60px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.03);
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.06);
+        }
+
+        .btn-back:active { transform: scale(0.97); }
+        .btn-back .arrow-up { font-size: 18px; }
+
+        /* ====== FOOTER ====== */
+        .footer {
+            margin-top: 50px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 215, 0, 0.01);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer .owner { 
+            color: rgba(245, 245, 245, 0.03); 
+            font-size: 14px; 
+            font-weight: 600;
+        }
+        .footer .owner a { 
+            color: rgba(255, 215, 0, 0.06); 
+            text-decoration: none; 
+            font-weight: 800; 
+            transition: color 0.3s; 
+        }
+        .footer .owner a:hover { color: #ffd700; }
+        .footer .channel { 
+            color: rgba(245, 245, 245, 0.02); 
+            font-size: 14px; 
+            font-weight: 600;
+        }
+        .footer .channel a { 
+            color: rgba(245, 245, 245, 0.03); 
+            text-decoration: none; 
+            transition: color 0.3s; 
+        }
+        .footer .channel a:hover { color: rgba(245, 245, 245, 0.1); }
+
+        .footer .version {
+            color: rgba(245, 245, 245, 0.01);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 992px) {
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .screenshots-grid { grid-template-columns: repeat(2, 1fr); }
+            .admin-grid { grid-template-columns: repeat(2, 1fr); }
+            .proxy-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .hero-title { font-size: 34px; }
+            .hero-image { width: 130px; height: 130px; }
+            .features-grid { grid-template-columns: 1fr; gap: 16px; }
+            .screenshots-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .admin-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .proxy-grid { grid-template-columns: 1fr; gap: 10px; }
+            .details-header h2 { font-size: 28px; }
+            .btn-primary { padding: 14px 32px; font-size: 16px; }
+            .btn-back { padding: 12px 28px; font-size: 14px; }
+            .container { padding: 0 16px; }
+            .footer { flex-direction: column; text-align: center; }
+            .feature-card { padding: 22px 18px; }
+            .hero-sub { font-size: 16px; letter-spacing: 3px; }
+            .hero-desc { font-size: 15px; }
+            .loader-title { font-size: 22px; }
+        }
+
+        @media (max-width: 420px) {
+            .hero-title { font-size: 28px; }
+            .screenshots-grid { grid-template-columns: 1fr 1fr; }
+            .admin-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== LOADING SCREEN ====== -->
+    <div id="loadingScreen">
+        <div class="loader-container">
+            <div class="loader-logo">
+                <img src="https://uploadkon.ir/uploads/a74c24_26file-000000001dbc720cbfae8e9bb66f3cec.png" alt="REPOKER">
+            </div>
+            <div class="loader-title"><span class="gold">ᴠᴇɴᴏx</span> ɢᴍᴀɪʟ</div>
+            <div class="loader-sub">ʀᴇᴘᴏʀᴛᴇʀ</div>
+            <div class="loader-progress">
+                <div class="loader-progress-bar" id="progressBar"></div>
+            </div>
+            <div class="loader-percent" id="percentText">۰%</div>
+            <div class="loader-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <div class="loader-version">✦ v3.0 ✦</div>
+        </div>
+    </div>
+
+    <!-- ====== BACKGROUND ====== -->
+    <div class="bg-layer"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- ====== HERO ====== -->
+    <section class="page-hero" id="pageHero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-image">
+                    <img src="https://uploadkon.ir/uploads/a74c24_26file-000000001dbc720cbfae8e9bb66f3cec.png" alt="REPOKER">
+                    <div class="ring"></div>
+                    <div class="ring"></div>
+                </div>
+
+                <h1 class="hero-title"><span class="gold">ᴠᴇɴᴏx ɢᴍᴀɪʟ</span> ʀᴇᴘᴏʀᴛᴇʀ</h1>
+                <p class="hero-sub">✦ ربات ریپورتر جیمیل ✦</p>
+                <div class="divider"></div>
+                <p class="hero-desc">
+                    ابزاری قدرتمند برای مدیریت کمپین‌های ایمیل<br>
+                    ویژه مدیران حرفه‌ای
+                </p>
+
+                <button class="btn-primary" id="btnNext">
+                    <span>مشاهده قابلیت‌ها</span>
+                    <span class="arrow">↓</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== DETAILS ====== -->
+    <section class="page-details" id="pageDetails">
+        <div class="container">
+
+            <div class="details-header">
+                <h2>⚡ <span class="gold">ᴠᴇɴᴏx ɢᴍᴀɪʟ</span> ʀᴇᴘᴏʀᴛᴇʀ ⚡</h2>
+                <p>امکانات اختصاصی برای مدیران حرفه‌ای</p>
+            </div>
+
+            <!-- ====== FEATURES ====== -->
+            <div class="features-grid">
+
+                <!-- 1 -->
+                <div class="feature-card">
+                    <span class="icon">📧</span>
+                    <h4>ارسال تکی</h4>
+                    <span class="badge badge-admin">مدیران</span>
+                    <p>ارسال ایمیل به یک گیرنده با انتخاب تعداد دلخواه (۱ تا ۱۰۰ بار)</p>
+                    <ul class="list">
+                        <li>انتخاب گیرنده دلخواه</li>
+                        <li>تعیین تعداد دفعات ارسال</li>
+                        <li>استفاده از همه ایمیل‌های فعال</li>
+                        <li>گزارش کامل از نتیجه</li>
+                    </ul>
+                </div>
+
+                <!-- 2 -->
+                <div class="feature-card">
+                    <span class="icon">📨</span>
+                    <h4>ارسال گروهی</h4>
+                    <span class="badge badge-admin">مدیران</span>
+                    <p>ارسال به لیست گیرندگان با تقسیم هوشمند بین همه ایمیل‌ها</p>
+                    <ul class="list">
+                        <li>ارسال به همه گیرندگان ذخیره‌شده</li>
+                        <li>تقسیم بار بین ایمیل‌ها</li>
+                        <li>گزارش لحظه‌ای از پیشرفت</li>
+                        <li>قابل لغو در هر مرحله</li>
+                    </ul>
+                </div>
+
+                <!-- 3 -->
+                <div class="feature-card">
+                    <span class="icon">💥</span>
+                    <h4>حالت اسپم</h4>
+                    <span class="badge badge-admin">مدیران</span>
+                    <p>ارسال ۱۰ باره به همه گیرندگان برای کمپین‌های ویژه</p>
+                    <ul class="list">
+                        <li>ارسال ۱۰ بار به هر گیرنده</li>
+                        <li>استفاده از همه ایمیل‌ها</li>
+                        <li>گزارش کامل از موفقیت‌ها</li>
+                        <li>شناسایی ایمیل‌های خراب</li>
+                    </ul>
+                </div>
+
+                <!-- 4 -->
+                <div class="feature-card">
+                    <span class="icon">👥</span>
+                    <h4>مدیریت ایمیل‌ها</h4>
+                    <span class="badge badge-owner">فقط مالک</span>
+                    <p>افزودن، حذف و فعال‌سازی جیمیل‌های ارسال‌کننده</p>
+                    <ul class="list">
+                        <li>افزودن جیمیل با اپ پسورد</li>
+                        <li>تست اتصال قبل از ذخیره</li>
+                        <li>فعال‌سازی/غیرفعال‌سازی</li>
+                        <li>حذف ایمیل‌های خراب</li>
+                    </ul>
+                </div>
+
+                <!-- 5 -->
+                <div class="feature-card">
+                    <span class="icon">📋</span>
+                    <h4>مدیریت گیرندگان</h4>
+                    <span class="badge badge-admin">مدیران</span>
+                    <p>مدیریت لیست ایمیل‌های مقصد با امکانات کامل</p>
+                    <ul class="list">
+                        <li>افزودن به صورت تکی یا گروهی</li>
+                        <li>شناسایی ایمیل‌های تکراری</li>
+                        <li>مشاهده لیست با قابلیت حذف</li>
+                        <li>پاک کردن یکباره همه</li>
+                    </ul>
+                </div>
+
+                <!-- 6 -->
+                <div class="feature-card">
+                    <span class="icon">🌐</span>
+                    <h4>سیستم پروکسی</h4>
+                    <span class="badge badge-owner">فقط مالک</span>
+                    <p>مدیریت پروکسی‌های SOCKS5 برای ارسال ایمیل</p>
+                    <ul class="list">
+                        <li>افزودن پروکسی تکی یا گروهی</li>
+                        <li>تست خودکار پروکسی‌ها</li>
+                        <li>نمایش لوکیشن و سرعت</li>
+                        <li>حذف پروکسی‌های خراب</li>
+                    </ul>
+                </div>
+
+                <!-- 7 -->
+                <div class="feature-card">
+                    <span class="icon">📊</span>
+                    <h4>تاریخچه &amp; گزارشات</h4>
+                    <span class="badge badge-admin">مدیران</span>
+                    <p>مشاهده تاریخچه کامل ارسال‌ها و گزارشات</p>
+                    <ul class="list">
+                        <li>مشاهده تاریخچه کامل</li>
+                        <li>تفکیک اسپم و گروهی</li>
+                        <li>پاکسازی خودکار هر ۷ روز</li>
+                        <li>گزارش به کانال تلگرام</li>
+                    </ul>
+                </div>
+
+                <!-- 8 -->
+                <div class="feature-card">
+                    <span class="icon">⚙️</span>
+                    <h4>تنظیمات پیشرفته</h4>
+                    <span class="badge badge-owner">فقط مالک</span>
+                    <p>مدیریت کامل تنظیمات ربات</p>
+                    <ul class="list">
+                        <li>تنظیم تاخیر بین ارسال‌ها (۵-۶۰ ثانیه)</li>
+                        <li>تنظیم مدیا برای پیام‌ها</li>
+                        <li>فعال/غیرفعال کردن گزارش‌ها</li>
+                        <li>مدیریت کانال گزارشات</li>
+                    </ul>
+                </div>
+
+                <!-- 9 -->
+                <div class="feature-card">
+                    <span class="icon">⚡</span>
+                    <h4>اجرای همزمان</h4>
+                    <span class="badge badge-pro">پیشرفته</span>
+                    <p>امکان اجرای چند عملیات همزمان بدون تداخل</p>
+                    <ul class="list">
+                        <li>اجرای همزمان چند عملیات</li>
+                        <li>عدم قفل شدن ربات</li>
+                        <li>پشتیبانی از تردهای همزمان</li>
+                        <li>مدیریت خودکار منابع</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- ====== ADMIN SECTION ====== -->
+            <div class="admin-section">
+                <div class="label">✦ امکانات ویژه مدیریت ✦</div>
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <span class="ai">👑</span>
+                        <div class="an">مدیریت ادمین‌ها</div>
+                        <div class="ad">افزودن و حذف ادمین‌ها</div>
+                    </div>
+                    <div class="admin-card">
+                        <span class="ai">📦</span>
+                        <div class="an">مدیریت اشتراک</div>
+                        <div class="ad">اعطا و لغو اشتراک کاربران</div>
+                    </div>
+                    <div class="admin-card">
+                        <span class="ai">⏱️</span>
+                        <div class="an">تنظیم تاخیر</div>
+                        <div class="ad">کنترل فاصله زمانی ارسال‌ها</div>
+                    </div>
+                    <div class="admin-card">
+                        <span class="ai">📢</span>
+                        <div class="an">چنل گزارشات</div>
+                        <div class="ad">تنظیم کانال دریافت گزارش‌ها</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== PROXY SECTION ====== -->
+            <div class="proxy-section">
+                <div class="label">✦ پروکسی‌های پشتیبانی‌شده ✦</div>
+                <div class="proxy-grid">
+                    <div class="proxy-card">
+                        <span class="pi">🔒</span>
+                        <div class="pn">SOCKS5</div>
+                        <div class="pd">پشتیبانی کامل با احراز هویت</div>
+                    </div>
+                    <div class="proxy-card">
+                        <span class="pi">🌍</span>
+                        <div class="pn">HTTP/HTTPS</div>
+                        <div class="pd">پشتیبانی پایه</div>
+                    </div>
+                    <div class="proxy-card">
+                        <span class="pi">🧪</span>
+                        <div class="pn">تست خودکار</div>
+                        <div class="pd">بررسی سرعت و لوکیشن</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== SCREENSHOTS ====== -->
+            <div class="screenshots-section">
+                <div class="label">✦ نمایش پنل ✦</div>
+                <div class="screenshots-grid">
+                    <div class="screenshot-item">
+                        <img src="https://cdn.imgurl.ir/uploads/l421922_Screenshot___Telegram.png" alt="پنل 1">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="https://cdn.imgurl.ir/uploads/h469174_Screenshot___Telegram.png" alt="پنل 2">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="https://cdn.imgurl.ir/uploads/c470849_Screenshot___Telegram.png" alt="پنل 3">
+                    </div>
+                    <div class="screenshot-item">
+                        <img src="https://cdn.imgurl.ir/uploads/v39922_Screenshot___Telegram.png" alt="پنل 4">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== BACK BUTTON ====== -->
+            <button class="btn-back" id="btnBack">
+                <span class="arrow-up">↑</span> بازگشت به صفحه اصلی
+            </button>
+
+            <!-- ====== FOOTER ====== -->
+            <footer class="footer">
+                <div class="owner">👤 مالک: <a href="https://t.me/mmD_50" target="_blank">@mMD_50</a></div>
+                <div class="channel">💎 کانال: <a href="https://t.me/Venox_Channel" target="_blank">@Venox_Channel</a></div>
+                <div class="version">✦ v3.0 ✦</div>
+            </footer>
+
+        </div>
+    </section>
+
+    <script>
+        // ====== LOADING SCREEN WITH PROGRESS ======
+        (function() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const progressBar = document.getElementById('progressBar');
+            const percentText = document.getElementById('percentText');
+
+            let progress = 0;
+            const totalTime = 20000; // 20 seconds
+            const interval = 100; // update every 100ms
+            const steps = totalTime / interval;
+            const increment = 100 / steps;
+
+            function updateProgress() {
+                progress += increment;
+                if (progress >= 100) {
+                    progress = 100;
+                    progressBar.style.width = '100%';
+                    percentText.textContent = '۱۰۰%';
+                    setTimeout(() => {
+                        loadingScreen.classList.add('hidden');
+                    }, 300);
+                    return;
+                }
+
+                progressBar.style.width = progress + '%';
+                percentText.textContent = Math.round(progress) + '%';
+                
+                // Shine effect on progress bar
+                if (progress > 10 && progress < 90) {
+                    progressBar.style.background = 'linear-gradient(90deg, #ffd700, #f5a623, #ffd700)';
+                }
+
+                setTimeout(updateProgress, interval);
+            }
+
+            // Start after a small delay for smooth appearance
+            setTimeout(updateProgress, 300);
+        })();
+
+        // ====== PAGE NAVIGATION ======
+        const pageHero = document.getElementById('pageHero');
+        const pageDetails = document.getElementById('pageDetails');
+        const btnNext = document.getElementById('btnNext');
+        const btnBack = document.getElementById('btnBack');
+
+        btnNext.addEventListener('click', () => {
+            pageHero.style.display = 'none';
+            pageDetails.classList.add('visible');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        btnBack.addEventListener('click', () => {
+            pageDetails.classList.remove('visible');
+            pageHero.style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ====== ESC KEY ======
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && pageDetails.classList.contains('visible')) {
+                btnBack.click();
+            }
+        });
+    </script>
+
+</body>
+</html>
